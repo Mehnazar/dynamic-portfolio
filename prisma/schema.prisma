@@ -1,0 +1,224 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 1. ADMIN USER (Authentication)
+model Admin {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  name         String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
+
+// 2. PROFILE (Personal Information)
+model Profile {
+  id                String   @id @default(uuid())
+  fullName          String   @map("full_name")
+  title             String
+  bio               String?  @db.Text
+  email             String?
+  phone             String?
+  location          String?
+  profileImage      String?  @map("profile_image")
+  resumePdf         String?  @map("resume_pdf")
+  githubUrl         String?  @map("github_url")
+  linkedinUrl       String?  @map("linkedin_url")
+  twitterUrl        String?  @map("twitter_url")
+  websiteUrl        String?  @map("website_url")
+  yearsExperience   Int?     @map("years_experience")
+  projectsCompleted Int?     @map("projects_completed")
+  technologiesCount Int?     @map("technologies_count")
+  githubRepos       Int?     @map("github_repos")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  @@map("profile")
+}
+
+// 3. SKILLS (Technical Skills)
+model Skill {
+  id          String   @id @default(uuid())
+  name        String
+  category    String // 'electronics', 'ai-ml', 'fullstack', 'tools'
+  proficiency Int // 1-100
+  icon        String?
+  orderIndex  Int      @default(0) @map("order_index")
+  isFeatured  Boolean  @default(false) @map("is_featured")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("skills")
+}
+
+// 4. EXPERTISE DOMAINS (Main 3 domains)
+model Expertise {
+  id          String   @id @default(uuid())
+  title       String // 'Electronics Engineering', 'AI & ML', 'Full Stack'
+  description String?  @db.Text
+  icon        String?
+  subSkills   String[] @map("sub_skills") // Array of sub-skill names
+  orderIndex  Int      @default(0) @map("order_index")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@map("expertise")
+}
+
+// 5. PROJECTS
+model Project {
+  id               String   @id @default(uuid())
+  title            String
+  slug             String   @unique
+  shortDescription String   @map("short_description") @db.Text
+  longDescription  String?  @map("long_description") @db.Text
+  category         String // 'ai-ml', 'electronics', 'fullstack'
+  tags             String[]
+  featuredImage    String?  @map("featured_image")
+  galleryImages    String[] @map("gallery_images")
+  demoUrl          String?  @map("demo_url")
+  githubUrl        String?  @map("github_url")
+  isFeatured       Boolean  @default(false) @map("is_featured")
+  techStack        Json?    @map("tech_stack") // {frontend: [], backend: [], hardware: [], aiml: []}
+  features         String[]
+  challenges       String?  @db.Text
+  results          Json? // [{metric: 'Users', value: '1000+'}]
+  startDate        DateTime? @map("start_date")
+  endDate          DateTime? @map("end_date")
+  status           String   @default("completed") // 'completed', 'in-progress', 'archived'
+  orderIndex       Int      @default(0) @map("order_index")
+  views            Int      @default(0)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("projects")
+}
+
+// 6. EXPERIENCE
+model Experience {
+  id             String    @id @default(uuid())
+  jobTitle       String    @map("job_title")
+  companyName    String    @map("company_name")
+  companyLogo    String?   @map("company_logo")
+  location       String?
+  employmentType String?   @map("employment_type") // 'Full-time', 'Part-time', 'Contract', 'Freelance'
+  startDate      DateTime  @map("start_date")
+  endDate        DateTime? @map("end_date") // NULL for current position
+  isCurrent      Boolean   @default(false) @map("is_current")
+  description    String?   @db.Text
+  achievements   String[] // Array of achievement strings
+  technologies   String[] // Array of tech used
+  orderIndex     Int       @default(0) @map("order_index")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@map("experience")
+}
+
+// 7. EDUCATION
+model Education {
+  id              String    @id @default(uuid())
+  degree          String // 'B.S. Electronics Engineering'
+  fieldOfStudy    String?   @map("field_of_study")
+  institution     String
+  institutionLogo String?   @map("institution_logo")
+  location        String?
+  startDate       DateTime  @map("start_date")
+  endDate         DateTime? @map("end_date")
+  isCurrent       Boolean   @default(false) @map("is_current")
+  gpa             Decimal?  @db.Decimal(3, 2)
+  description     String?   @db.Text
+  achievements    String[]
+  orderIndex      Int       @default(0) @map("order_index")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  @@map("education")
+}
+
+// 8. CERTIFICATIONS
+model Certification {
+  id                   String    @id @default(uuid())
+  name                 String
+  issuingOrganization  String    @map("issuing_organization")
+  issueDate            DateTime? @map("issue_date")
+  expiryDate           DateTime? @map("expiry_date")
+  credentialId         String?   @map("credential_id")
+  credentialUrl        String?   @map("credential_url")
+  badgeImage           String?   @map("badge_image")
+  description          String?   @db.Text
+  orderIndex           Int       @default(0) @map("order_index")
+  createdAt            DateTime  @default(now()) @map("created_at")
+
+  @@map("certifications")
+}
+
+// 9. TESTIMONIALS
+model Testimonial {
+  id            String   @id @default(uuid())
+  authorName    String   @map("author_name")
+  authorTitle   String   @map("author_title")
+  authorCompany String?  @map("author_company")
+  authorPhoto   String?  @map("author_photo")
+  content       String   @db.Text
+  rating        Int? // 1-5
+  linkedinUrl   String?  @map("linkedin_url")
+  isFeatured    Boolean  @default(false) @map("is_featured")
+  orderIndex    Int      @default(0) @map("order_index")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("testimonials")
+}
+
+// 10. BLOG POSTS (Optional)
+model BlogPost {
+  id            String    @id @default(uuid())
+  title         String
+  slug          String    @unique
+  excerpt       String?   @db.Text
+  content       String    @db.Text // Markdown or HTML
+  coverImage    String?   @map("cover_image")
+  category      String?
+  tags          String[]
+  isPublished   Boolean   @default(false) @map("is_published")
+  publishedDate DateTime? @map("published_date")
+  readingTime   Int? // in minutes
+  views         Int       @default(0)
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@map("blog_posts")
+}
+
+// 11. CONTACT MESSAGES
+model ContactMessage {
+  id        String   @id @default(uuid())
+  name      String
+  email     String
+  subject   String?
+  message   String   @db.Text
+  isRead    Boolean  @default(false) @map("is_read")
+  replied   Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("contact_messages")
+}
+
+// 12. SITE SETTINGS
+model SiteSetting {
+  id        String   @id @default(uuid())
+  key       String   @unique
+  value     String?  @db.Text
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("site_settings")
+}
